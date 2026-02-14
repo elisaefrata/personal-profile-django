@@ -123,7 +123,35 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 import os
+from pathlib import Path
+import dj_database_url
 
-MEDIA_URL = "/media/"
-MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
+
+ALLOWED_HOSTS = ['*']
+
+# Application definition
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # TAMBAHAN INI
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    # ... middleware lain tetap sama ...
+]
+
+# Static files (CSS, JavaScript, Images)
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# Database untuk production
+DATABASES = {
+    'default': dj_database_url.parse(os.environ.get('DATABASE_URL'))
+               if os.environ.get('DATABASE_URL') 
+               else {
+                   'ENGINE': 'django.db.backends.sqlite3',
+                   'NAME': BASE_DIR / 'db.sqlite3',
+               }
+}
 
